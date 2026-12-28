@@ -2,11 +2,22 @@ class YnabService
   DATE_WINDOW_DAYS = 10
   MAX_FETCH_DAYS = 30
 
+  Plan = Struct.new(:id, :name)
+
   class ApiError < StandardError; end
 
-  def initialize
+  attr_reader :budget_id
+
+  def initialize(budget_id: nil)
     @api = YNAB::API.new(AppConfig.ynab_access_token)
-    @budget_id = AppConfig.ynab_budget_id
+    @budget_id = budget_id.presence || AppConfig.ynab_budget_id
+  end
+
+  # The configured plans, with their names from YNAB.
+  def plans
+    ids = AppConfig.ynab_budget_ids
+    names = ids.many? ? plan_names : {}
+    ids.each_with_index.map { |id, i| Plan.new(id, names[id] || "Plan #{i + 1}") }
   end
 
   def fetch_transactions(since_date: MAX_FETCH_DAYS.days.ago.to_date)
@@ -60,6 +71,15 @@ class YnabService
   end
 
   private
+
+  def plan_names
+    Rails.cache.fetch("ynab_plan_names", expires_in: 1.hour) do
+      @api.budgets.get_budgets.data.budgets.to_h { |b| [b.id.to_s, b.name] }
+    end
+  rescue YNAB::ApiError => e
+    Rails.logger.warn("Could not load YNAB plan names: #{e.message}")
+    {}
+  end
 
   def match_score(receipt, transaction)
     score = 0.0

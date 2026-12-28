@@ -9,6 +9,12 @@ class Receipt < ApplicationRecord
   scope :unlinked, -> { where(ynab_transaction_id: nil) }
   scope :recent,   -> { order(receipt_date: :desc) }
 
+  # Linked receipts without a saved plan belong to the default plan.
+  def self.linked_transaction_ids(budget_id)
+    budget_ids = budget_id == AppConfig.ynab_budget_id ? [budget_id, nil] : [budget_id]
+    linked.where(ynab_budget_id: budget_ids).pluck(:ynab_transaction_id)
+  end
+
   def linked?
     ynab_transaction_id.present?
   end

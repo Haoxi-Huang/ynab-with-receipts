@@ -12,6 +12,16 @@ class ApplicationController < ActionController::Base
     current_user.present?
   end
 
+  # Service for the plan picked in the request, or the default plan if none was.
+  def ynab_for_requested_plan
+    budget_id = params[:budget_id].presence
+    if budget_id && AppConfig.ynab_budget_ids.exclude?(budget_id)
+      raise YnabService::ApiError, "Unknown YNAB plan"
+    end
+
+    YnabService.new(budget_id: budget_id)
+  end
+
   def require_login
     unless logged_in?
       session[:return_to] = request.fullpath

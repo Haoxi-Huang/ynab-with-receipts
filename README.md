@@ -48,6 +48,8 @@ A personal Ruby on Rails web app that lets you upload receipt photos and link th
    ynab:
      access_token: your-ynab-personal-access-token
      budget_id: your-budget-id-uuid
+     # additional_budget_ids:
+     #   - another-budget-id-uuid
    # app_host: https://your-app.example.com
    ```
 
@@ -70,6 +72,10 @@ A personal Ruby on Rails web app that lets you upload receipt photos and link th
      ```bash
      curl -H "Authorization: Bearer YOUR_TOKEN" https://api.ynab.com/v1/budgets
      ```
+
+   **Optional:**
+
+   - `ynab.additional_budget_ids` (or `YNAB_ADDITIONAL_BUDGET_IDS`, comma-separated) -- more YNAB plans to choose from when linking a receipt. `ynab.budget_id` stays the default.
 
 3. **Set up the database:**
 
