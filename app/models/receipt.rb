@@ -9,6 +9,10 @@ class Receipt < ApplicationRecord
   scope :unlinked, -> { where(ynab_transaction_id: nil) }
   scope :recent,   -> { order(receipt_date: :desc) }
 
+  def self.linked_transaction_ids(budget_id)
+    linked.where(ynab_budget_id: budget_id).pluck(:ynab_transaction_id)
+  end
+
   def linked?
     ynab_transaction_id.present?
   end

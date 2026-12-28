@@ -10,7 +10,19 @@
         <% end %>
       </div>
 
-      <div class="p-4 border-b border-gray-200" data-controller="search" data-search-url-value="<%= search_ynab_transactions_path %>" data-search-receipt-id-value="<%= @receipt.id %>">
+      <% if @plans.many? %>
+        <nav class="flex flex-wrap gap-2 px-4 pt-4" aria-label="YNAB plan">
+          <% @plans.each do |plan| %>
+            <% selected = plan.id == @budget_id %>
+            <%= link_to plan.name, new_receipt_match_path(@receipt, budget_id: plan.id),
+                class: "rounded-md px-3 py-1.5 text-sm font-medium #{selected ? "bg-indigo-100 text-indigo-700" : "text-gray-500 hover:bg-gray-100 hover:text-gray-700"}",
+                aria: { current: ("true" if selected) },
+                data: { turbo_frame: "match_modal" } %>
+          <% end %>
+        </nav>
+      <% end %>
+
+      <div class="p-4 border-b border-gray-200" data-controller="search" data-search-url-value="<%= search_ynab_transactions_path %>" data-search-receipt-id-value="<%= @receipt.id %>" data-search-budget-id-value="<%= @budget_id %>">
         <input type="text"
                placeholder="Search by payee, account, or memo..."
                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
@@ -51,7 +63,7 @@
                   </div>
                 </div>
                 <%= button_to "Link", receipt_match_path(@receipt),
-                    params: { transaction_id: txn.id },
+                    params: { transaction_id: txn.id, budget_id: @budget_id },
                     method: :post,
                     class: "ml-3 inline-flex items-center rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500 flex-shrink-0",
                     data: { turbo_frame: "_top", controller: "spinner" } %>

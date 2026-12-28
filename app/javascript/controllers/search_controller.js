@@ -2,7 +2,11 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["input", "results"]
-  static values = { url: String, receiptId: String }
+  static values = { url: String, receiptId: String, budgetId: String }
+
+  disconnect() {
+    clearTimeout(this._timeout)
+  }
 
   perform() {
     clearTimeout(this._timeout)
@@ -17,7 +21,7 @@ export default class extends Controller {
       return
     }
 
-    const url = `${this.urlValue}?q=${encodeURIComponent(query)}&receipt_id=${this.receiptIdValue}`
+    const url = `${this.urlValue}?q=${encodeURIComponent(query)}&receipt_id=${this.receiptIdValue}&budget_id=${encodeURIComponent(this.budgetIdValue)}`
     try {
       const response = await fetch(url, {
         headers: {
@@ -26,6 +30,8 @@ export default class extends Controller {
         }
       })
       const html = await response.text()
+      // The modal was replaced (e.g. by switching plans) while this was loading
+      if (!this.element.isConnected) return
       this.resultsTarget.innerHTML = html
       this.resultsTarget.classList.remove("hidden")
       document.getElementById("suggestions-list").classList.add("hidden")
